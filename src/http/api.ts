@@ -40,3 +40,54 @@ export const getTotalAmount = async () => {
 
   return res
 }
+
+export type CreateUserResponse = {
+  userId: string
+}
+
+export type createUserBody = {
+  email: string
+  password: string
+}
+
+export const createUser = async (
+  userProperties: createUserBody
+): Promise<CreateUserResponse> => {
+  const res = await fetch('http://localhost:3333/user/create', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(userProperties),
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  const data: CreateUserResponse = body ? JSON.parse(body) : {}
+
+  return data
+}
+
+export type AuthenticateUserResponse = {
+  userData: {
+    id: number
+    email: string
+    password: string
+  }
+}
+
+export const authenticateUser = async (
+  userProperties: createUserBody
+): Promise<AuthenticateUserResponse> => {
+  const res = await fetch('http://localhost:3333/user/authenticate', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(userProperties),
+  })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  const data: AuthenticateUserResponse = body ? JSON.parse(body) : {}
+
+  return data
+}

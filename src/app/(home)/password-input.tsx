@@ -20,7 +20,12 @@ export function PasswordInput() {
           <EyeClosed className="cursor-pointer" onClick={seePassword} />
         )}
       </InputIcon>
-      <InputField id="passwordField" type={inputType} placeholder="Senha" />
+      <InputField
+        id="passwordField"
+        type={inputType}
+        name="password"
+        placeholder="Senha"
+      />
     </InputRoot>
   )
 }

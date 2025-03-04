@@ -1,22 +1,77 @@
+'use client'
+
 import { Button } from '@/components/button'
 import { InputField, InputIcon, InputRoot } from '@/components/input'
-import { ArrowRight, Mail } from 'lucide-react'
-import { PasswordInput } from './password-input'
+import { authenticateUser } from '@/http/api'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { ArrowRight, Lock, Mail } from 'lucide-react'
+import { redirect } from 'next/navigation'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+
+const userSchema = z.object({
+  email: z.string(),
+  password: z.string(),
+})
+
+let messageError = ''
+
+type UserSchema = z.infer<typeof userSchema>
 
 export function LoginForm() {
-  return (
-    <form action="">
-      <div className="py-2">
-        <InputRoot>
-          <InputIcon>
-            <Mail />
-          </InputIcon>
-          <InputField type="email" placeholder="Digite seu e-mail" />
-        </InputRoot>
-      </div>
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<UserSchema>({
+    resolver: zodResolver(userSchema),
+  })
 
-      <div className="py-2">
-        <PasswordInput />
+  async function login({ email, password }: UserSchema) {
+    try {
+      const { userData } = await authenticateUser({ email, password })
+
+      if (!userData) {
+        throw new Error('Credenciais inválidas.')
+      }
+    } catch (error) {
+      messageError = error.message
+
+      return
+    }
+
+    redirect('/financial')
+  }
+
+  return (
+    <form onSubmit={handleSubmit(login)}>
+      <div className="flex flex-col items-center">
+        <span className="text-danger mt-0">{messageError}</span>
+        <div className="py-2">
+          <InputRoot>
+            <InputIcon>
+              <Mail />
+            </InputIcon>
+            <InputField
+              type="email"
+              placeholder="Digite seu e-mail"
+              {...register('email')}
+            />
+          </InputRoot>
+        </div>
+
+        <div className="py-2">
+          <InputRoot>
+            <InputIcon>
+              <Lock />
+            </InputIcon>
+            <InputField
+              type="password"
+              placeholder="Senha"
+              {...register('password')}
+            />
+          </InputRoot>
+        </div>
       </div>
 
       <div className="text-sm">
