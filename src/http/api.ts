@@ -41,6 +41,36 @@ export const getTotalAmount = async () => {
   return res
 }
 
+export type financialBill = {
+  id: string
+  title?: string
+  value?: string
+  dueDate?: string
+  paymentKey?: string
+  paid?: boolean
+  createdAt?: string
+}
+
+export type financialBillData = {
+  bill: financialBill[]
+}
+
+export const getBillByPk = async (id: string): Promise<financialBillData> => {
+  const res = await fetch(
+    `http://localhost:3333/financial-bill/get/${id}`
+  ).then((response) => response.json())
+
+  return res
+}
+
+export const deleteBill = async (id: string) => {
+  const res = await fetch(`http://localhost:3333/financial-bill/delete/${id}`, {
+    method: 'DELETE',
+  })
+
+  return res
+}
+
 export type CreateUserResponse = {
   userId: string
 }

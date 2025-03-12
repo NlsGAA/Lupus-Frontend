@@ -23,7 +23,7 @@ export default async function Bills() {
     <div>
       {financialBills.map((financialBill: FinancialBillsProps) => (
         <div className="mt-8" key={financialBill.id}>
-          <FinancingCardRoot paid={financialBill.paid}>
+          <FinancingCardRoot id={financialBill.id} paid={financialBill.paid}>
             <FinancingCardHeader
               title={financialBill.title}
               createdBy="Nicolas"

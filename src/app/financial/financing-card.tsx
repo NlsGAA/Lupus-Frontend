@@ -1,24 +1,51 @@
 'use client'
 
+import { Button } from '@/components/button'
 import { IconButton } from '@/components/icon-button'
-import { Copy } from 'lucide-react'
+import { deleteBill } from '@/http/api'
+import { Copy, PencilIcon, X } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import type { ComponentProps } from 'react'
 
 interface FinancingCardRootProps extends ComponentProps<'div'> {
+  id: string
   paid?: boolean
 }
 
 export function FinancingCardRoot({
+  id,
   paid = false,
   ...props
 }: FinancingCardRootProps) {
+  const { push } = useRouter()
+
+  async function editCard() {
+    push(`/financial/bill/edit/?pk=${id}`)
+  }
+
+  async function deleteCard() {
+    await deleteBill(id)
+
+    push('/financial')
+  }
+
   return (
     <div
       data-paid={paid}
       className="group flex items-center flex-col border-3 border-gray-600 rounded p-8 shadow-xl data-[paid=true]:relative data-[paid=true]:z-10 data-[paid=true]:before:content-[''] data-[paid=true]:before:absolute data-[paid=true]:before:top-0 data-[paid=true]:before:left-0 data-[paid=true]:before:w-full data-[paid=true]:before:h-full data-[paid=true]:before:bg-gray-700 data-[paid=true]:before:opacity-80 "
     >
-      <div className="absolute top-0 left-0 w-full h-full flex items-center justify-center opacity-0 group-data-[paid=true]:opacity-100">
+      <div className="absolute top-0 left-0 w-full h-full flex flex-col items-center justify-center opacity-0 group-data-[paid=true]:opacity-100">
         <span>PAGO</span>
+        <div className="flex gap-2 absolute bottom-2 right-2">
+          <Button className="h-8" onClick={editCard}>
+            Editar
+            <PencilIcon />
+          </Button>
+          <Button className="h-8" onClick={deleteCard}>
+            Excluir
+            <X />
+          </Button>
+        </div>
       </div>
       <div className="w-full" {...props} />
     </div>

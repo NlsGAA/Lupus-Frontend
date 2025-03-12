@@ -4,7 +4,7 @@ import { Button } from '@/components/button'
 import { InputField, InputIcon, InputRoot } from '@/components/input'
 import { authenticateUser } from '@/http/api'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowRight, Lock, Mail } from 'lucide-react'
+import { ArrowRight, Lock, Mail, TriangleAlert } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -46,7 +46,12 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit(login)}>
       <div className="flex flex-col items-center">
-        <span className="text-danger mt-0">{messageError}</span>
+        {messageError && (
+          <div className="flex items-center text-danger">
+            <TriangleAlert className="mr-1" />
+            <span className="mt-0 text-center">{messageError}</span>
+          </div>
+        )}
         <div className="py-2">
           <InputRoot>
             <InputIcon>
@@ -77,7 +82,10 @@ export function LoginForm() {
       <div className="text-sm">
         <span>
           Não possui uma conta?
-          <a href="/" className="text-gray-300 ml-1 hover:text-violet-500">
+          <a
+            href="/register"
+            className="text-gray-300 ml-1 hover:text-violet-500"
+          >
             Cadastre-se
           </a>
         </span>

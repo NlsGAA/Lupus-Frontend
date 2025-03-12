@@ -4,7 +4,13 @@ import { Button } from '@/components/button'
 import { InputField, InputIcon, InputRoot } from '@/components/input'
 import { createFinancialBill } from '@/http/api'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Calendar, CircleDollarSign, Feather, KeyRound } from 'lucide-react'
+import {
+  Calendar,
+  CircleDollarSign,
+  CloudUpload,
+  Feather,
+  KeyRound,
+} from 'lucide-react'
 import { redirect, useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -25,10 +31,13 @@ export function FinancialBillForm() {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<FinancialBillSchema>({
     resolver: zodResolver(financialBillSchema),
   })
+
+  const isPaidChecked = watch('paid')
 
   async function createBill({
     title,
@@ -37,6 +46,7 @@ export function FinancialBillForm() {
     paymentKey,
     paid,
   }: FinancialBillSchema) {
+    console.log('acessiy')
     const { financialBillId } = await createFinancialBill({
       title,
       value,
@@ -46,14 +56,16 @@ export function FinancialBillForm() {
     })
 
     redirect('/financial')
-
-    // futuramente, pode-se ser redicionado para a tela detalhada da conta criada
-    // push(`/financial/${financialBillId}`)
   }
 
   return (
     <div className="max-w-[1240px] mx-auto px-5 py-8 md:py-0 w-full">
-      <form onSubmit={handleSubmit(createBill)}>
+      <form
+        onSubmit={handleSubmit((data) => {
+          console.log('Dados do formulário:', data)
+          createBill(data)
+        })}
+      >
         <div className="py-2">
           <InputRoot>
             <InputIcon>
@@ -116,6 +128,21 @@ export function FinancialBillForm() {
             {...register('paid')}
           />
           <span>A conta está paga?</span>
+
+          {isPaidChecked && (
+            <div className="ml-6">
+              <InputRoot>
+                <InputIcon>
+                  <CloudUpload />
+                </InputIcon>
+                <InputField
+                  id="file"
+                  type="file"
+                  accept=".pdf, .jpg, .jpeg, .png"
+                />
+              </InputRoot>
+            </div>
+          )}
         </div>
 
         <div className="py-2">
