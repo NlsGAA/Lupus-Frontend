@@ -1,9 +1,14 @@
+import { Slot } from '@radix-ui/react-slot'
 import type { ComponentProps } from 'react'
 import { twMerge } from 'tailwind-merge'
 
-interface ButtonProps extends ComponentProps<'button'> {}
+interface ButtonProps extends ComponentProps<'button'> {
+  asChild?: boolean
+}
 
-export function Button({ className, ...props }: ButtonProps) {
+export function Button({ asChild, className, ...props }: ButtonProps) {
+  const Component = asChild ? Slot : 'button'
+
   return (
     <button
       className={twMerge(

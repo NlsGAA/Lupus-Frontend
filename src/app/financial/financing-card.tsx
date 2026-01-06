@@ -20,7 +20,7 @@ export function FinancingCardRoot({
   const { push } = useRouter()
 
   async function editCard() {
-    push(`/financial/bill/edit/?pk=${id}`)
+    push(`/financial/${id}/edit`)
   }
 
   async function deleteCard() {
@@ -34,19 +34,21 @@ export function FinancingCardRoot({
       data-paid={paid}
       className="group flex items-center flex-col border-3 border-gray-600 rounded p-8 shadow-xl data-[paid=true]:relative data-[paid=true]:z-10 data-[paid=true]:before:content-[''] data-[paid=true]:before:absolute data-[paid=true]:before:top-0 data-[paid=true]:before:left-0 data-[paid=true]:before:w-full data-[paid=true]:before:h-full data-[paid=true]:before:bg-gray-700 data-[paid=true]:before:opacity-80 "
     >
-      <div className="absolute top-0 left-0 w-full h-full flex flex-col items-center justify-center opacity-0 group-data-[paid=true]:opacity-100">
-        <span>PAGO</span>
-        <div className="flex gap-2 absolute bottom-2 right-2">
-          <Button className="h-8" onClick={editCard}>
-            Editar
-            <PencilIcon />
-          </Button>
-          <Button className="h-8" onClick={deleteCard}>
-            Excluir
-            <X />
-          </Button>
+      {paid && (
+        <div className="absolute top-0 left-0 w-full h-full flex flex-col items-center justify-center opacity-0 group-data-[paid=true]:opacity-100">
+          <span>PAGO</span>
+          <div className="flex gap-2 absolute bottom-2 right-2">
+            <Button className="h-8" onClick={editCard}>
+              Editar
+              <PencilIcon />
+            </Button>
+            <Button className="h-8" onClick={deleteCard}>
+              Excluir
+              <X />
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
       <div className="w-full" {...props} />
     </div>
   )

@@ -29,14 +29,15 @@ export function LoginForm() {
 
   async function login({ email, password }: UserSchema) {
     try {
-      const { userData } = await authenticateUser({ email, password })
+      const userData = await authenticateUser({ email, password })
 
       if (!userData) {
         throw new Error('Credenciais inválidas.')
       }
+
+      localStorage.setItem('user', JSON.stringify(userData))
     } catch (error) {
       messageError = error.message
-
       return
     }
 
@@ -52,6 +53,7 @@ export function LoginForm() {
             <span className="mt-0 text-center">{messageError}</span>
           </div>
         )}
+
         <div className="py-2">
           <InputRoot>
             <InputIcon>

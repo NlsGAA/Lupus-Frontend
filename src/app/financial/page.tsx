@@ -1,12 +1,7 @@
 import { Button } from '@/components/button'
 import { WalletAmountNav } from '@/components/wallet-amount-nav'
-import {
-  Banknote,
-  CirclePlus,
-  CreditCard,
-  ListIcon,
-  RefreshCcw,
-} from 'lucide-react'
+import { CirclePlus, RefreshCcw } from 'lucide-react'
+import Link from 'next/link'
 import Bills from './bills-cards'
 
 export default function Home() {
@@ -19,14 +14,17 @@ export default function Home() {
           <div className="flex items-center justify-between">
             <div className="cursor-pointer">
               <Button type="button">
-                <RefreshCcw />
+                <RefreshCcw className="mr-2" />
                 Sincronizar
               </Button>
             </div>
-            <div className="">
-              <Button type="button">
-                <CirclePlus />
-                Criar
+
+            <div>
+              <Button asChild>
+                <Link className="flex" href="/financial/create">
+                  <CirclePlus className="mr-2" />
+                  Criar
+                </Link>
               </Button>
             </div>
           </div>

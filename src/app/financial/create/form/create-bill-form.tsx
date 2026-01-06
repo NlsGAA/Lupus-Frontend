@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/button'
 import { InputField, InputIcon, InputRoot } from '@/components/input'
+import { convertToCents } from '@/helper'
 import { createFinancialBill } from '@/http/api'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -16,17 +17,20 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 const financialBillSchema = z.object({
+  userId: z.string().min(1),
   title: z.string().min(3, 'Título deve conter no mínimo 3 caracteres.'),
   value: z.string().min(1, 'Preencha o campo valor.'),
   dueDate: z.string().min(1, 'Preencha a data de vencimento.'),
   paymentKey: z.string(),
-  paid: z.boolean(),
+  isPaid: z.boolean(),
 })
 
 type FinancialBillSchema = z.infer<typeof financialBillSchema>
 
 export function FinancialBillForm() {
   const { push } = useRouter()
+
+  const userData = JSON.parse(localStorage.getItem('user') || '{}')
 
   const {
     register,
@@ -37,22 +41,16 @@ export function FinancialBillForm() {
     resolver: zodResolver(financialBillSchema),
   })
 
-  const isPaidChecked = watch('paid')
+  const isPaidChecked = watch('isPaid')
 
-  async function createBill({
-    title,
-    value,
-    dueDate,
-    paymentKey,
-    paid,
-  }: FinancialBillSchema) {
-    console.log('acessiy')
+  async function createBill(financialBill: FinancialBillSchema) {
+    const { value: amount } = financialBill
+
+    const value = convertToCents(amount)
+
     const { financialBillId } = await createFinancialBill({
-      title,
+      ...financialBill,
       value,
-      dueDate,
-      paymentKey,
-      paid,
     })
 
     redirect('/financial')
@@ -62,10 +60,11 @@ export function FinancialBillForm() {
     <div className="max-w-[1240px] mx-auto px-5 py-8 md:py-0 w-full">
       <form
         onSubmit={handleSubmit((data) => {
-          console.log('Dados do formulário:', data)
           createBill(data)
         })}
       >
+        <InputField type="hidden" value={userData.id} {...register('userId')} />
+
         <div className="py-2">
           <InputRoot>
             <InputIcon>
@@ -83,11 +82,7 @@ export function FinancialBillForm() {
             <InputIcon>
               <CircleDollarSign />
             </InputIcon>
-            <InputField
-              type="number"
-              placeholder="Valor"
-              {...register('value')}
-            />
+            <InputField placeholder="Valor" {...register('value')} />
           </InputRoot>
           {errors.value && (
             <p className="text-danger font-semibold">{errors.value.message}</p>
@@ -125,28 +120,31 @@ export function FinancialBillForm() {
           <input
             type="checkbox"
             className="mr-2 h-5 w-5 accent-violet-500"
-            {...register('paid')}
+            {...register('isPaid')}
           />
           <span>A conta está paga?</span>
-
-          {isPaidChecked && (
-            <div className="ml-6">
-              <InputRoot>
-                <InputIcon>
-                  <CloudUpload />
-                </InputIcon>
-                <InputField
-                  id="file"
-                  type="file"
-                  accept=".pdf, .jpg, .jpeg, .png"
-                />
-              </InputRoot>
-            </div>
-          )}
         </div>
 
-        <div className="py-2">
-          <Button type="submit">Salvar</Button>
+        {isPaidChecked && (
+          <div className="mb-1 p-3">
+            <p>Anexar comprovante: </p>
+            <InputRoot>
+              <InputIcon>
+                <CloudUpload />
+              </InputIcon>
+              <InputField
+                id="file"
+                type="file"
+                accept=".pdf, .jpg, .jpeg, .png"
+              />
+            </InputRoot>
+          </div>
+        )}
+
+        <div className="py-2 float-end">
+          <Button type="submit" className="w-fit">
+            Salvar
+          </Button>
         </div>
       </form>
     </div>

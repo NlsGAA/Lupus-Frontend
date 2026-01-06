@@ -1,19 +1,33 @@
-import { formatCurrency } from '@/helper'
-import { getTotalAmount } from '@/http/api'
+'use client'
+
+import { convertCents, formatCurrency } from '@/helper'
 import { Banknote, CreditCard, ListIcon } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 interface walletProps {
-  debt: string
+  balanceInCents: number
+  debtInCents: number
 }
 
-export async function WalletAmountNav() {
-  const { walletAmount } = await getTotalAmount()
+export function WalletAmountNav() {
+  const [wallet, setWallet] = useState<walletProps>({
+    balanceInCents: 0,
+    debtInCents: 0,
+  })
 
-  const debt = walletAmount.reduce((acc: number, wallet: walletProps) => {
-    return acc + Number(wallet.debt.replace(',', '.'))
-  }, 0)
+  useEffect(() => {
+    const userData = localStorage.getItem('user')
 
-  const balance = 700
+    if (userData) {
+      setWallet(JSON.parse(userData).wallet)
+    }
+  }, [])
+
+  const { balanceInCents, debtInCents } = wallet
+
+  const balance = convertCents(balanceInCents)
+
+  const debt = convertCents(debtInCents)
 
   const totalAmount = balance - debt
 
@@ -22,19 +36,19 @@ export async function WalletAmountNav() {
       <div className="flex flex-col flex-1">
         <div className="text-green-600 flex justify-end">
           <Banknote className="mr-1" />
-          <span>Saldo: {formatCurrency(balance.toString())}</span>
+          <span>Saldo: {formatCurrency(balance)}</span>
         </div>
 
         <div className="flex justify-between items-center">
           <ListIcon className="w-8 h-8" />
           <div className="text-red-700 flex">
             <CreditCard className="mr-1" />
-            <span>Dívida: {formatCurrency(debt.toString())}</span>
+            <span>Dívida: {formatCurrency(debt)}</span>
           </div>
         </div>
 
         <span className="text-gray-300 flex justify-end">
-          Total: {formatCurrency(totalAmount.toString())}
+          Total: {formatCurrency(totalAmount)}
         </span>
       </div>
     </div>
