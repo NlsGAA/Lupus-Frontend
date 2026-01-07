@@ -11,8 +11,6 @@ export default async function Page({ params }: PageProps) {
 
   const bill = await getBillByPk(financialId)
 
-  console.log(bill)
-
   return (
     <main className="max-w-[1240px] mx-auto px-5 py-8 md:py-0">
       <div className="h-dvh flex flex-col items-center">
@@ -22,7 +20,7 @@ export default async function Page({ params }: PageProps) {
           <div className="flex flex-col items-center w-full">
             <h1 className="font-semibold text-4xl">Editar conta</h1>
 
-            <FinancialBillEditForm financialBillId={params.financialId} />
+            <FinancialBillEditForm financialBill={bill} />
           </div>
         </div>
       </div>

@@ -32,8 +32,6 @@ export function RegisterForm() {
       return
     }
 
-    console.log(userId)
-
     redirect('/')
   }
 

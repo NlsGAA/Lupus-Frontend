@@ -19,11 +19,11 @@ export function convertCents(cents: number) {
 }
 
 export function formatDate(dateString: string) {
-  const date = new Date(dateString)
-  const formattedDate = date.toLocaleDateString('pt-BR', {
+  const formattedDate = new Intl.DateTimeFormat('pt-BR', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
-  })
+  }).format(new Date(dateString))
+
   return formattedDate
 }

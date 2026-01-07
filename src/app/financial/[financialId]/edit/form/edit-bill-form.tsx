@@ -2,8 +2,8 @@
 
 import { Button } from '@/components/button'
 import { InputField, InputIcon, InputRoot } from '@/components/input'
-import { convertToCents } from '@/helper'
-import { createFinancialBill, getBillByPk } from '@/http/api'
+import { convertCents, convertToCents } from '@/helper'
+import { updateFinancialBill } from '@/http/api'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   Calendar,
@@ -17,19 +17,33 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 const financialBillSchema = z.object({
-  userId: z.string().min(1),
+  id: z.string().min(1),
   title: z.string().min(3, 'Título deve conter no mínimo 3 caracteres.'),
   value: z.string().min(1, 'Preencha o campo valor.'),
   dueDate: z.string().min(1, 'Preencha a data de vencimento.'),
-  paymentKey: z.string(),
+  paymentKey: z.string().nullish(),
   isPaid: z.boolean(),
 })
 
 type FinancialBillSchema = z.infer<typeof financialBillSchema>
 
+interface FinancialBill {
+  id: string
+  userId: string
+  title: string
+  valueInCents: number
+  dueDate: string
+  paymentKey?: string
+  isPaid: boolean
+  createdAt: string
+  updatedAt: string
+}
+
 export function FinancialBillEditForm({
-  financialBillId,
-}: { financialBillId: string }) {
+  financialBill,
+}: { financialBill: FinancialBill }) {
+  const { id, title, valueInCents, dueDate, paymentKey, isPaid } = financialBill
+
   const {
     register,
     handleSubmit,
@@ -37,6 +51,14 @@ export function FinancialBillEditForm({
     formState: { errors },
   } = useForm<FinancialBillSchema>({
     resolver: zodResolver(financialBillSchema),
+    defaultValues: {
+      id,
+      title,
+      value: convertCents(valueInCents).toString(),
+      dueDate,
+      paymentKey,
+      isPaid,
+    },
   })
 
   const isPaidChecked = watch('isPaid')
@@ -44,11 +66,11 @@ export function FinancialBillEditForm({
   async function updateBill(financialBill: FinancialBillSchema) {
     const { value: amount } = financialBill
 
-    const value = convertToCents(amount)
+    const valueInCents = convertToCents(amount)
 
-    const { financialBillId } = await createFinancialBill({
+    const data = await updateFinancialBill({
       ...financialBill,
-      value,
+      valueInCents,
     })
 
     redirect('/financial')
@@ -61,7 +83,7 @@ export function FinancialBillEditForm({
           updateBill(data)
         })}
       >
-        <InputField type="hidden" value="2" {...register('userId')} />
+        <InputField type="hidden" {...register('id')} />
 
         <div className="py-2">
           <InputRoot>
