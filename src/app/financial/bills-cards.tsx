@@ -1,5 +1,6 @@
-import { formatCurrency } from '@/helper'
-import { getAllFinancialBills } from '@/http/api'
+import { convertCents, formatCurrency, formatDate } from '@/helper'
+import { getAllFinancialBills, getUserWallet } from '@/http/api'
+import { ToastContainer } from 'react-toastify'
 import {
   FinancingCardFooter,
   FinancingCardHeader,
@@ -10,29 +11,43 @@ import {
 interface FinancialBillsProps {
   id: string
   title: string
-  value: string
+  valueInCents: number
   dueDate: string
   paymentKey: string
-  paid: boolean
+  isPaid: boolean
 }
 
 export default async function Bills() {
-  const { financialBills } = await getAllFinancialBills()
+  const { wallet, financialBills } = await getAllFinancialBills()
+
+  if (financialBills.length === 0) {
+    return (
+      <div className="mt-9 flex justify-center">
+        Você ainda não possui nenhuma conta registrada...
+      </div>
+    )
+  }
 
   return (
     <div>
+      <ToastContainer
+        newestOnTop={true}
+        autoClose={3000}
+        theme="dark"
+      />
+
       {financialBills.map((financialBill: FinancialBillsProps) => (
         <div className="mt-8" key={financialBill.id}>
-          <FinancingCardRoot id={financialBill.id} paid={financialBill.paid}>
+          <FinancingCardRoot paid={financialBill.isPaid}>
             <FinancingCardHeader
               title={financialBill.title}
-              createdBy="Nicolas"
+              createdBy="Nicolas (fixo)"
             />
             <FinancingCardValue
-              value={formatCurrency(financialBill.value)}
-              dueDate={financialBill.dueDate}
+              value={formatCurrency(convertCents(financialBill.valueInCents))}
+              dueDate={formatDate(financialBill.dueDate)}
             />
-            <FinancingCardFooter paymentKey={financialBill.paymentKey} />
+            <FinancingCardFooter id={financialBill.id} paymentKey={financialBill.paymentKey} isPaid={financialBill.isPaid} />
           </FinancingCardRoot>
         </div>
       ))}

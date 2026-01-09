@@ -3,50 +3,29 @@
 import { Button } from '@/components/button'
 import { IconButton } from '@/components/icon-button'
 import { deleteBill } from '@/http/api'
-import { Copy, PencilIcon, X } from 'lucide-react'
+import { Banknote, Copy, PencilIcon, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { toast } from 'react-toastify';
 import type { ComponentProps } from 'react'
 
 interface FinancingCardRootProps extends ComponentProps<'div'> {
-  id: string
   paid?: boolean
 }
 
 export function FinancingCardRoot({
-  id,
   paid = false,
   ...props
 }: FinancingCardRootProps) {
-  const { push } = useRouter()
-
-  async function editCard() {
-    push(`/financial/bill/edit/?pk=${id}`)
-  }
-
-  async function deleteCard() {
-    await deleteBill(id)
-
-    push('/financial')
-  }
-
   return (
     <div
       data-paid={paid}
       className="group flex items-center flex-col border-3 border-gray-600 rounded p-8 shadow-xl data-[paid=true]:relative data-[paid=true]:z-10 data-[paid=true]:before:content-[''] data-[paid=true]:before:absolute data-[paid=true]:before:top-0 data-[paid=true]:before:left-0 data-[paid=true]:before:w-full data-[paid=true]:before:h-full data-[paid=true]:before:bg-gray-700 data-[paid=true]:before:opacity-80 "
     >
-      <div className="absolute top-0 left-0 w-full h-full flex flex-col items-center justify-center opacity-0 group-data-[paid=true]:opacity-100">
-        <span>PAGO</span>
-        <div className="flex gap-2 absolute bottom-2 right-2">
-          <Button className="h-8" onClick={editCard}>
-            Editar
-            <PencilIcon />
-          </Button>
-          <Button className="h-8" onClick={deleteCard}>
-            Excluir
-            <X />
-          </Button>
+      {paid && (
+        <div className="absolute top-0 left-0 w-full h-full flex flex-col items-center justify-center opacity-0 group-data-[paid=true]:opacity-100">
+          <span>PAGO</span>
         </div>
-      </div>
+      )}
       <div className="w-full" {...props} />
     </div>
   )
@@ -97,7 +76,9 @@ export function FinancingCardValue({
 }
 
 interface FinancingCardFooterProps extends ComponentProps<'div'> {
+  id: string
   paymentKey: string
+  isPaid?: boolean
 }
 
 function copyPaymentKey() {
@@ -105,9 +86,47 @@ function copyPaymentKey() {
 }
 
 export function FinancingCardFooter({
+  id,
   paymentKey,
+  isPaid,
   ...props
 }: FinancingCardFooterProps) {
+  const { push } = useRouter()
+
+  function editCard() {
+    push(`/financial/${id}/edit`)
+  }
+
+  async function payBill() {
+    const res = await fetch(`http://localhost:3333/financial/${id}/pay`, {
+      method: 'POST',
+    })
+
+    if (!res.ok) {
+      toast("Erro ao pagar a conta financeira.", { type: "error" })
+
+      return
+    }
+
+    toast("Conta financeira paga com sucesso!", { type: "success" })
+
+    push('/financial')
+  }
+
+  async function deleteCard() {
+    const res = await deleteBill(id)
+
+    if (!res.ok) {
+      toast("Erro ao deletar a conta financeira.", { type: "error" })
+
+      return
+    }
+
+    toast("Conta financeira deletada com sucesso!", { type: "success" })
+
+    push('/financial')
+  }
+
   return (
     <div className="flex items-center justify-between w-full">
       <div className="text-gray-300">
@@ -119,6 +138,23 @@ export function FinancingCardFooter({
             <Copy className="w-3 h-3" />
           </IconButton>
         )}
+      </div>
+      <div className={`flex mt-2 gap-2 bottom-2 right-2 ${isPaid ? 'absolute' : ''}`}>
+        {!isPaid && (
+          <Button className="h-8" onClick={payBill}>
+            Pagar
+            <Banknote className='ml-2' />
+          </Button>
+        )}
+
+        <Button className="h-8" onClick={editCard}>
+          Editar
+          <PencilIcon className='ml-1' />
+        </Button>
+        <Button className="h-8" onClick={deleteCard}>
+          Excluir
+          <X className='ml-1' />
+        </Button>
       </div>
     </div>
   )

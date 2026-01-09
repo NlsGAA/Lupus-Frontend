@@ -10,22 +10,51 @@ export type FinancialBill = {
 
 export type createFinancialBillBody = {
   title: string
-  value: string
+  value: number
   dueDate: string
   paymentKey: string
-  paid: boolean
+  isPaid: boolean
 }
 
 export const createFinancialBill = async (
   billProperties: createFinancialBillBody
 ): Promise<FinancialBill> => {
-  const res = await fetch('http://localhost:3333/financial-bill/create', {
+  const res = await fetch(`http://localhost:3333/financial-bill/create`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(billProperties),
   })
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+  const data: FinancialBill = body ? JSON.parse(body) : {}
+
+  return data
+}
+
+export type updateFinancialBillBody = {
+  id: string
+  title: string
+  valueInCents: number
+  dueDate: string
+  paymentKey?: string | null
+  isPaid: boolean
+}
+
+export const updateFinancialBill = async (
+  billProperties: updateFinancialBillBody
+): Promise<FinancialBill> => {
+  const res = await fetch(
+    `http://localhost:3333/financial/${billProperties.id}/update`,
+    {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(billProperties),
+    }
+  )
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text()
   const data: FinancialBill = body ? JSON.parse(body) : {}
@@ -41,21 +70,19 @@ export const getTotalAmount = async () => {
   return res
 }
 
-export type financialBill = {
+export type FinancialBillProps = {
   id: string
-  title?: string
-  value?: string
-  dueDate?: string
+  userId: string
+  title: string
+  valueInCents: string
+  dueDate: string
   paymentKey?: string
-  paid?: boolean
-  createdAt?: string
+  isPaid: boolean
+  createdAt: string
+  updatedAt: string
 }
 
-export type financialBillData = {
-  bill: financialBill[]
-}
-
-export const getBillByPk = async (id: string): Promise<financialBillData> => {
+export const getBillByPk = async (id: string): Promise<FinancialBillProps> => {
   const res = await fetch(
     `http://localhost:3333/financial-bill/get/${id}`
   ).then((response) => response.json())
@@ -64,7 +91,7 @@ export const getBillByPk = async (id: string): Promise<financialBillData> => {
 }
 
 export const deleteBill = async (id: string) => {
-  const res = await fetch(`http://localhost:3333/financial-bill/delete/${id}`, {
+  const res = await fetch(`http://localhost:3333/financial/${id}/delete`, {
     method: 'DELETE',
   })
 
@@ -98,10 +125,11 @@ export const createUser = async (
 }
 
 export type AuthenticateUserResponse = {
-  userData: {
-    id: number
-    email: string
-    password: string
+  id: number
+  email: string
+  wallet: {
+    balanceInCents: number
+    debtInCents: number
   }
 }
 
@@ -120,4 +148,16 @@ export const authenticateUser = async (
   const data: AuthenticateUserResponse = body ? JSON.parse(body) : {}
 
   return data
+}
+
+export const getUserWallet = async (
+  userId: number
+): Promise<{ wallet: { unpaidBillsAmount: number }; unpaidBillsCount: number }> => {
+  const res = await fetch(
+    `http://localhost:3333/user/wallet/${userId}`
+  ).then((response) => response.json())
+
+  console.log(res)
+
+  return res
 }

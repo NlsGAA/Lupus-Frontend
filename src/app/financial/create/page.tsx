@@ -9,7 +9,7 @@ export default function Home() {
 
         <div className="flex items-center justify-center border border-gray-700 p-5 rounded-3xl w-[1240px] mt-10">
           <div className="flex flex-col items-center w-full">
-            <h1 className="font-semibold text-4xl">Criar conta</h1>
+            <h1 className="font-semibold text-4xl">Registrar conta</h1>
 
             <FinancialBillForm />
           </div>
