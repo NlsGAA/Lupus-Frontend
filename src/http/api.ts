@@ -91,7 +91,7 @@ export const getBillByPk = async (id: string): Promise<FinancialBillProps> => {
 }
 
 export const deleteBill = async (id: string) => {
-  const res = await fetch(`http://localhost:3333/financial/${id}/delete/`, {
+  const res = await fetch(`http://localhost:3333/financial/${id}/delete`, {
     method: 'DELETE',
   })
 
@@ -148,4 +148,16 @@ export const authenticateUser = async (
   const data: AuthenticateUserResponse = body ? JSON.parse(body) : {}
 
   return data
+}
+
+export const getUserWallet = async (
+  userId: number
+): Promise<{ wallet: { unpaidBillsAmount: number }; unpaidBillsCount: number }> => {
+  const res = await fetch(
+    `http://localhost:3333/user/wallet/${userId}`
+  ).then((response) => response.json())
+
+  console.log(res)
+
+  return res
 }

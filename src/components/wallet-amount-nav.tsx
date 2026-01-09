@@ -1,8 +1,9 @@
 'use client'
 
+import { getUserWallet } from '@/http/api'
+import { useEffect, useState } from 'react'
 import { convertCents, formatCurrency } from '@/helper'
 import { Banknote, CreditCard, ListIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
 
 interface walletProps {
   balanceInCents: number
@@ -19,7 +20,18 @@ export function WalletAmountNav() {
     const userData = localStorage.getItem('user')
 
     if (userData) {
-      setWallet(JSON.parse(userData).wallet)
+      const { id: userId } = JSON.parse(userData)
+
+      async function fetchUserWallet() {
+        const { wallet, unpaidBillsCount } = await getUserWallet(userId)
+
+        setWallet({
+          debtInCents: wallet.unpaidBillsAmount,
+          balanceInCents: 0
+        })
+      }
+
+      fetchUserWallet()
     }
   }, [])
 

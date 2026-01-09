@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { redirect, useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
+import { toast } from 'react-toastify'
 import { z } from 'zod'
 
 const financialBillSchema = z.object({
@@ -52,6 +53,8 @@ export function FinancialBillForm() {
       ...financialBill,
       value,
     })
+
+    toast('Conta financeira criada com sucesso!', { type: 'success' })
 
     redirect('/financial')
   }

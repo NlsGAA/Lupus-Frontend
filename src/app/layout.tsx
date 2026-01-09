@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { Lora, Mulish } from 'next/font/google'
 
 export const metadata: Metadata = {
-  title: 'Create Next App',
+  title: 'Lupus - Gerencie suas finanças pessoais',
 }
 
 const lora = Lora({
